@@ -196,13 +196,67 @@ footer .wordmark { font-family: var(--serif); font-size: 2rem; color: #fff; marg
 footer .legal { grid-column: 1 / -1; border-top: 1px solid rgb(255 255 255 / .12); padding-top: 1.25rem; font-size: .95rem; }
 .mobilebar { display: none; }
 
+/* Silk: depth, gold detail and slow easing */
+header { transition: box-shadow .5s var(--ease), background-color .5s; }
+header.scrolled { background: rgb(251 250 247 / .92); box-shadow: 0 18px 40px -28px rgb(13 18 51 / .45); }
+::view-transition-old(root) { animation-duration: .25s; }
+::view-transition-new(root) { animation-duration: .8s; }
+
+.btn { position: relative; overflow: hidden; transition: background-color .45s, color .45s, border-color .45s, box-shadow .6s var(--ease), translate .6s var(--ease); }
+.btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%); translate: -101% 0; }
+.btn:active { translate: 0 1px; }
+.hero .btn:not(.ghost), .dark .btn:not(.ghost), .btn.light { background: linear-gradient(135deg, #f6dfae, #e8c37c 45%, #d3a457); border-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { translate: 0 -2px; box-shadow: 0 16px 32px -14px rgb(13 18 51 / .55); }
+  .btn:hover::after { translate: 101% 0; transition: translate .9s var(--ease); }
+  .card:hover { translate: 0 -5px; box-shadow: 0 30px 50px -32px rgb(13 18 51 / .4); border-color: var(--honey); }
+  form.card:hover { translate: none; }
+  .frame:hover img { scale: 1.035; }
+}
+.card { transition: translate .6s var(--ease), box-shadow .6s var(--ease), border-color .4s; box-shadow: 0 20px 45px -38px rgb(13 18 51 / .35); }
+.dark .card { background: linear-gradient(160deg, rgb(255 255 255 / .09), rgb(255 255 255 / .025)); }
+.frame img, .wide { transition: scale 1.2s var(--ease); }
+.people li img, .doctor img { transition: filter .7s, translate .7s var(--ease), box-shadow .7s var(--ease); }
+.people li:hover img, .doctor:hover img { translate: 0 -6px; box-shadow: 0 26px 36px -26px rgb(13 18 51 / .55); }
+
+/* A fine gold line that echoes the arched mirrors */
+.tech .frame, .offer-head .frame { outline: 1px solid rgb(211 164 87 / .6); outline-offset: 12px; }
+.tech dl div { transition: border-color .5s; }
+.tech dl div:hover { border-color: var(--honey); }
+section h2::after { content: ""; display: block; width: 3.5rem; height: 1px; margin-top: 1rem; background: linear-gradient(90deg, #d3a457, transparent); }
+.card h2::after, .service h2::after, .band h2::after, .aside h2::after { display: none; }
+.dark.visit { background: radial-gradient(60rem 30rem at 15% 0%, rgb(232 195 124 / .16), transparent 70%), linear-gradient(180deg, #141b4a, var(--ink)); }
+footer { border-top: 1px solid rgb(232 195 124 / .35); }
+
+.status.is-open::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .5rem; border-radius: 50%; background: #1d8a45; animation: pulse 2s ease-in-out infinite; }
+.lightbox::backdrop { backdrop-filter: blur(12px); }
+.lightbox img { animation: fade-in .5s ease both; }
+
+.hero h1 { animation: unveil 1.3s var(--ease) both; }
+.hero h1 span { animation: rise 1.1s var(--ease) .35s both; }
+.hero-copy > :nth-child(2) { animation-delay: .5s; }
+.hero-copy > :nth-child(3) { animation-delay: .65s; }
+
+/* Set by app.js, only on content that starts below the screen */
+.reveal:not(.in) { opacity: 0; }
+.reveal.in { animation: reveal 1.1s var(--ease) var(--delay, 0s) backwards; }
+@media print { .reveal:not(.in) { opacity: 1; } }
+
 /* Motion */
+@keyframes reveal { from { opacity: 0; transform: translateY(36px); } }
+@keyframes unveil { from { clip-path: inset(0 0 100% 0); transform: translateY(.35em); } to { clip-path: inset(-20% -5%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes parallax { to { translate: 0 14%; } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes settle { from { transform: scale(1.09); } }
 @keyframes drift { from { transform: scale(1.14) translateY(-3%); } to { transform: scale(1.14) translateY(3%); } }
 @supports (animation-timeline: view()) {
   .band > img { animation: drift linear both; animation-timeline: view(); }
+  @media (min-width: 801px) {
+    .hero picture img { animation: settle 2.4s var(--ease) both, parallax linear both; animation-timeline: auto, scroll(); animation-range: normal, 0 100vh; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -223,10 +277,14 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid rgb(255 255 255 / .12
   .js #menu { display: block; }
   #nav { flex-direction: column; align-items: flex-start; gap: 1.1rem; width: 100%; padding-block: 1rem 1.25rem; }
   .js #nav:not(.open) { display: none; }
-  .hero { min-height: calc(100svh - 150px); }
-  .hero::after { background: linear-gradient(0deg, rgb(13 18 51 / .97) 45%, rgb(13 18 51 / .82) 75%, rgb(13 18 51 / .55)); }
-  .hero picture img { object-position: 78% top; height: 68%; }
-  .hero-copy { margin-block: auto 0; padding-block: 3rem 2rem; }
+  .js #nav.open { animation: rise .45s var(--ease); }
+  /* Photo above the copy, so neither has to be dimmed for the other */
+  .hero { min-height: 0; }
+  .hero::after { display: none; }
+  .hero picture { position: relative; display: block; }
+  .hero picture::after { content: ""; position: absolute; inset: 0 0 -2px; background: linear-gradient(0deg, var(--ink), transparent 50%); }
+  .hero picture img { position: static; height: 38svh; min-height: 15rem; object-position: 78% 45%; }
+  .hero-copy { position: relative; margin-top: -2.5rem; padding-block: 0 2rem; }
   .visitbar p:last-child { margin-left: 0; }
   .mosaic { grid-template-columns: 1fr; }
   .mobilebar { display: flex; gap: .5rem; position: sticky; bottom: 0; z-index: 15; padding: .6rem; background: var(--porcelain); border-top: 1px solid var(--line); }

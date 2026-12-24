@@ -30,6 +30,27 @@
     menu.focus();
   });
 
+  const header = document.querySelector("header");
+  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 10);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in");
+      observer.unobserve(entry.target);
+    }), { rootMargin: "0px 0px -8% 0px" });
+    const blocks = "main section:not(.hero, .pagehead) h2, .tech dl > div, .frame, .index li, .people li, .card:not(form), .band .wrap > div, .service, .mosaic figure, .doctor, .wide, .aside";
+    document.querySelectorAll(blocks).forEach((el) => {
+      // Never hide what is already on screen, or nest one reveal inside another.
+      if (el.getBoundingClientRect().top < window.innerHeight || el.parentElement.closest(".reveal")) return;
+      el.style.setProperty("--delay", `${([...el.parentElement.children].indexOf(el) % 4) * 0.1}s`);
+      el.classList.add("reveal");
+      observer.observe(el);
+    });
+  }
+
   const status = document.getElementById("open-status");
   const refresh = () => {
     const n = now();
