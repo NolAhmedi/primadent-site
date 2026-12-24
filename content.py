@@ -41,6 +41,8 @@ REDIRECTS = {
     "/project/*": "/sherbime/",
     "/profile/*": "/ekipi/",
     "/keshilla-pas-intervenimeve-kirurgjike-parodontale/": "/keshilla-pas-kirurgjise/",
+    "/metoda-flash-zbardhja/": "/sherbime/",
+    "/6068-2/": "/",
     "/sitemap_index.xml": "/sitemap.xml",
 }
 
@@ -123,8 +125,8 @@ AFTERCARE = [
      ("Merrni ushqim gjysmë të fortë dhe shmangni ushqimet shumë të nxehta, sidomos ditën e parë. Mos përtypni në anën e operuar.",
       "Eat semi-soft food and avoid very hot food, especially on the first day. Do not chew on the treated side.")),
     (("Shpëlarja dhe larja", "Rinsing and brushing"),
-     ("Mos shpëlani gojën për 24 orë. Më pas mund të përdorni ujë të vakët ose tretësirë të butë. Lani dhëmbët si zakonisht, por jo te zona e operuar.",
-      "Do not rinse for 24 hours. After that you may use lukewarm water or a mild mouth rinse. Brush as usual, but not on the treated area.")),
+     ("Mos shpëlani gojën për 24 orë. Më pas mund të përdorni ujë të vakët ose tretësirë të butë. Lani dhëmbët si zakonisht, por jo te zona ku është paketimi. Pas largimit të paketimit, shmangni larjen e vrullshme të zonës së operuar; me përdorim të lehtë të brushës mos lejoni të grumbullohet ushqimi aty.",
+      "Do not rinse for 24 hours. After that you may use lukewarm water or a mild mouth rinse. Brush as usual, but not where the dressing is. Once the dressing is off, avoid vigorous brushing of the treated area, and brush it gently so food does not collect there.")),
     (("Aktiviteti", "Activity"),
      ("Për tri ditët e para shmangni ushtrimet e rënda, notin dhe qëndrimin e gjatë në diell.",
       "For the first three days avoid strenuous exercise, swimming and long exposure to the sun.")),
@@ -134,6 +136,9 @@ AFTERCARE = [
     (("Gjakderdhja", "Bleeding"),
      ("Nëse gjakderdhja është më e madhe, shtypni butë një gazë sterile nga të dyja anët për 10 minuta. Nëse nuk ndalet, telefononi stomatologun. Mos u përpiqni ta ndalni duke shpëlarë gojën.",
       "If bleeding is heavier, press sterile gauze gently on both sides for 10 minutes. If it does not stop, call your dentist. Do not try to stop it by rinsing.")),
+    (("Kur të kontaktoni stomatologun", "When to contact your dentist"),
+     ("Nëse dhembja nuk kalon, ose keni çfarëdo brenge për shërimin, kontaktoni stomatologun.",
+      "If pain persists, or you have any concern about how you are healing, contact your dentist.")),
 ]
 
 GALLERY = [

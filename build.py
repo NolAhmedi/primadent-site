@@ -154,8 +154,8 @@ def page_booking(lang, i):
 <label>{lbl['service']}<select name=service>{services}</select></label>
 <label>{lbl['doctor']}<select name=doctor>{doctors}</select></label>
 <label>{lbl['date']} *<input name=date type=date required></label>
-<label>{lbl['time']} *<select name=time required></select></label>
-<label class=check><input type=checkbox required> <span>{('Pranoj që këto të dhëna t’i dërgohen klinikës për caktimin e terminit.', 'I agree to send these details to the clinic to arrange my visit.')[i]} <a href="{url('privacy', lang)}">{T['privacy'][i]}</a></span></label>
+<label>{('Ora e preferuar', 'Preferred time')[i]} *<select name=time required></select></label>
+<label class=check><input type=checkbox required> <span>{('Pranoj që këto të dhëna, përfshirë shërbimin e zgjedhur, t’i dërgohen klinikës përmes WhatsApp (Meta) ose ofruesit tim të email-it.', 'I agree to send these details, including the treatment I chose, to the clinic through WhatsApp (Meta) or my email provider.')[i]} <a href="{url('privacy', lang)}">{T['privacy'][i]}</a></span></label>
 <p class=actions>{wa}<button class="btn ghost" type=submit value=email>{('Dërgo me email', 'Send by email')[i]}</button></p>
 <div id=result hidden role=status><p></p><textarea readonly rows=8 aria-label="{('Mesazhi', 'Message')[i]}"></textarea>
 <button class="btn ghost" type=button id=copy>{('Kopjo mesazhin', 'Copy message')[i]}</button></div>
