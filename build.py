@@ -129,7 +129,7 @@ def page_home(lang, i):
     title = ("Klinikë stomatologjike në Prishtinë", "Dental clinic in Prishtina")[i]
     lead = ("Implante, estetikë, ortodonci dhe kujdes për gjithë familjen, me specialistë të protetikës dhe kirurgjisë orale.",
             "Implants, cosmetic dentistry, orthodontics and family care, with specialists in prosthodontics and oral surgery.")[i]
-    headline = f"PrimaDent <span>{title}</span>"
+    headline = f'<img src=/img/logo-light.png alt="PrimaDent" width=560 height=182> <span>{title}</span>'
     services = "".join(
         f'<li><a href="{url("services", lang)}#{sid}"><h3>{t[i]}</h3><p>{s[i]}</p></a></li>'
         for sid, t, s, _ in SERVICES)
@@ -155,8 +155,8 @@ def page_home(lang, i):
 <section class="dark tech"><div class="wrap split"><div><h2>{('Teknologjia brenda klinikës', 'Technology under one roof')[i]}</h2><dl>{tech}</dl></div>
 <figure class=frame>{img('lab.jpg', ('Stacioni digjital me skanim të dhëmbit', 'Digital workstation showing a tooth scan')[i])}</figure></div></section>
 
-<section class="wrap offer"><div class=offer-head><h2>{T['services'][i]}</h2><p>{('Nga kontrolli rutinë deri te implantet dhe kirurgjia orale.', 'From routine check-ups to implants and oral surgery.')[i]}</p>
-<figure class=frame>{img('care.jpg', ('Stomatologe duke trajtuar një pacient', 'A dentist treating a patient')[i])}</figure>{cta(lang, i)}</div><ul class=index>{services}</ul></section>
+<section class="wrap offer"><figure class="frame offer-head">{img('care.jpg', ('Stomatologe duke trajtuar një pacient', 'A dentist treating a patient')[i])}
+<figcaption><h2>{T['services'][i]}</h2><p>{('Nga kontrolli rutinë deri te implantet dhe kirurgjia orale.', 'From routine check-ups to implants and oral surgery.')[i]}</p></figcaption></figure><ul class=index>{services}</ul></section>
 
 <section class=band>{img('onyx.jpg', '')}<div class=wrap><div><h2>{welcome[0]}</h2><p>{welcome[1]}</p><p><a class="btn light" href="{url('gallery', lang)}">{('Shikoni klinikën', 'See the clinic')[i]}</a></p></div></div></section>
 
