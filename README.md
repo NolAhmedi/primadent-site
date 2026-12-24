@@ -9,6 +9,7 @@ python3 -m http.server -d dist 8000
 ```
 
 Edit clinic details, services and team in `content.py`, then rebuild.
+Fonts (Bodoni Moda, Figtree; SIL Open Font License) are self-hosted in `src/fonts`.
 
 ## Before going live (clinic must confirm)
 
@@ -17,7 +18,9 @@ Edit clinic details, services and team in `content.py`, then rebuild.
 - [ ] All three phone numbers, and that `+383 44 127 778` has WhatsApp.
 - [ ] Who reads `info@primadent-ks.com` and WhatsApp, and how fast they reply.
 - [ ] Team list, titles, biographies, and consent to use every photo (including the group photo).
-- [ ] Interior photos still show the current premises.
+- [ ] CEREC, 3D CBCT, Digital Smile Design and nitrous sedation are still offered.
+- [ ] Interior photos still show the current premises (taken from the old site, 2020).
+- [ ] The patient shown in the treatment photo has consented.
 - [ ] Services, implant brands and aftercare text, reviewed by a dentist.
 - [ ] Albanian and English wording, reviewed by a native speaker.
 - [ ] Privacy page, reviewed against Kosovo Law 06/L-082.

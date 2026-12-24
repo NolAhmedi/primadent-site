@@ -142,8 +142,7 @@ AFTERCARE = [
 ]
 
 GALLERY = [
-    ("hero.jpg", ("Recepsioni", "Reception")), ("clinic-2.jpg", ("Stacioni digjital", "Digital workstation")),
-    ("g1356.jpg", ("Ordinanca", "Treatment room")), ("g1369.jpg", ("Ordinanca", "Treatment room")),
-    ("g1372.jpg", ("Ordinanca", "Treatment room")), ("g1389.jpg", ("Ordinanca", "Treatment room")),
-    ("g1330.jpg", ("Sterilizimi", "Sterilisation area")),
+    ("hero.jpg", ("Recepsioni", "Reception")), ("onyx.jpg", ("Muri prej onyx", "The onyx wall")),
+    ("lab.jpg", ("Stacioni digjital", "Digital workstation")), ("hall.jpg", ("Salla e pritjes", "Waiting area")),
+    ("doors.jpg", ("Korridori", "Hallway")), ("care.jpg", ("Gjatë trajtimit", "During treatment")),
 ]

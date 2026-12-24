@@ -23,6 +23,16 @@
     menu.setAttribute("aria-expanded", String(nav.classList.toggle("open")));
   });
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !nav.classList.contains("open")) return;
+    nav.classList.remove("open");
+    menu.setAttribute("aria-expanded", "false");
+    menu.focus();
+  });
+
+  document.querySelectorAll(`.hours [data-day="${weekday(now().date)}"]`)
+    .forEach((row) => row.classList.add("today"));
+
   const status = document.getElementById("open-status");
   if (status) {
     const n = now();
@@ -31,6 +41,46 @@
     status.textContent = open ? t.open.replace("{t}", h[1]) : t.shut;
     status.classList.toggle("is-open", Boolean(open));
     status.hidden = false;
+  }
+
+  const gallery = document.getElementById("gallery");
+  if (gallery && window.HTMLDialogElement) {
+    const links = [...gallery.querySelectorAll("a")];
+    const box = document.createElement("dialog");
+    box.className = "lightbox";
+    const photo = document.createElement("img");
+    const caption = document.createElement("p");
+    let index = 0;
+    const show = (i) => {
+      index = (i + links.length) % links.length;
+      photo.src = links[index].href;
+      photo.alt = links[index].querySelector("img").alt;
+      caption.textContent = `${photo.alt} (${index + 1}/${links.length})`;
+    };
+    const button = (name, label, action) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = name;
+      b.textContent = label;
+      b.addEventListener("click", action);
+      return b;
+    };
+    box.append(photo, caption,
+      button("prev", gallery.dataset.prev, () => show(index - 1)),
+      button("next", gallery.dataset.next, () => show(index + 1)),
+      button("close", gallery.dataset.close, () => box.close()));
+    document.body.append(box);
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(index - 1);
+      if (e.key === "ArrowRight") show(index + 1);
+    });
+    box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+    links.forEach((link, i) => link.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      show(i);
+      box.showModal();
+    }));
   }
 
   const form = document.getElementById("booking");
@@ -59,7 +109,7 @@
         if (value > n.date || clock(m) > n.time) slots.push(clock(m));
       }
     }
-    const label = error || (value && !slots.length ? t.none : t.choose);
+    const label = error || (!value ? t.datefirst : slots.length ? t.choose : t.none);
     time.replaceChildren(new Option(label, ""), ...slots.map((s) => new Option(s, s)));
     if (error) date.reportValidity();
   };

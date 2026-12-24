@@ -26,14 +26,14 @@ T = {  # key: (Albanian, English)
 DAYS = {"sq": ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"],
         "en": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]}
 JS_TEXT = {
-    "sq": {"open": "Hapur tani deri në {t}", "shut": "Mbyllur tani", "choose": "Zgjidhni orën",
+    "sq": {"open": "Hapur tani deri në {t}", "shut": "Mbyllur tani", "choose": "Zgjidhni orën", "datefirst": "Së pari zgjidhni datën",
            "none": "Nuk ka orare për këtë datë", "sunday": "Të dielën klinika është e mbyllur.",
            "past": "Zgjidhni një datë nga sot e tutje.", "phone": "Shkruani një numër telefoni të vlefshëm.",
            "hello": "Përshëndetje PrimaDent, dëshiroj të caktoj një termin.", "subject": "Kërkesë për termin",
            "name": "Emri", "tel": "Telefoni", "doctor": "Mjeku", "service": "Shërbimi", "date": "Data",
            "time": "Ora", "sent": "Dërgojeni mesazhin në aplikacionin që u hap. Termini vlen vetëm pasi ta konfirmojë klinika.",
            "copied": "U kopjua.", "copyfail": "Zgjidhni tekstin dhe kopjojeni."},
-    "en": {"open": "Open now until {t}", "shut": "Closed now", "choose": "Choose a time",
+    "en": {"open": "Open now until {t}", "shut": "Closed now", "choose": "Choose a time", "datefirst": "Choose a date first",
            "none": "No times available on this date", "sunday": "The clinic is closed on Sundays.",
            "past": "Choose today or a later date.", "phone": "Enter a valid phone number.",
            "hello": "Hello PrimaDent, I would like to book an appointment.", "subject": "Appointment request",
@@ -60,7 +60,7 @@ def hours_table(lang, i):
     rows = []
     for day in (1, 2, 3, 4, 5, 6, 0):
         h = CLINIC["hours"].get(day)
-        rows.append(f"<tr><th scope=row>{DAYS[lang][day]}</th><td>{'–'.join(h) if h else T['closed'][i]}</td></tr>")
+        rows.append(f"<tr data-day={day}><th scope=row>{DAYS[lang][day]}</th><td>{'–'.join(h) if h else T['closed'][i]}</td></tr>")
     return f"<table class=hours>{''.join(rows)}</table>"
 
 
@@ -76,6 +76,11 @@ def map_link(i):
 def img(name, alt, css="", eager=False):
     loading = 'fetchpriority=high' if eager else 'loading=lazy decoding=async'
     return f'<img class="{css}" src="/img/{name}" alt="{escape(alt)}" {loading}>'
+
+
+def pagehead(title, intro, photo=None):
+    picture = img(photo, "", "pagehead-photo", eager=True) if photo else ""
+    return f'<section class="pagehead{" has-photo" if photo else ""}">{picture}<div class=wrap><h1>{title}</h1><p class=lead>{intro}</p></div></section>'
 
 
 def contact_block(lang, i):
@@ -98,43 +103,68 @@ def page_home(lang, i):
     title = ("Klinikë stomatologjike në Prishtinë", "Dental clinic in Prishtina")[i]
     lead = ("Implante, estetikë, ortodonci dhe kujdes për gjithë familjen, me specialistë të protetikës dhe kirurgjisë orale.",
             "Implants, cosmetic dentistry, orthodontics and family care, with specialists in prosthodontics and oral surgery.")[i]
-    cards = "".join(
-        f'<a class="card link" href="{url("services", lang)}#{sid}"><h3>{t[i]}</h3><p>{s[i]}</p></a>'
+    headline = ("Klinikë stomatologjike <em>në Prishtinë</em>", "Dental clinic <em>in Prishtina</em>")[i]
+    services = "".join(
+        f'<li><a href="{url("services", lang)}#{sid}"><h3>{t[i]}</h3><p>{s[i]}</p></a></li>'
         for sid, t, s, _ in SERVICES)
-    about = (("Mirë se vini në PrimaDent", "Ofrojmë stomatologji parandaluese dhe terapeutike me teknika dhe pajisje bashkëkohore, në një ambient profesional dhe relaksues. Çdo rast trajtohet me vëmendje të veçantë."),
-             ("Welcome to PrimaDent", "We provide preventive and therapeutic dentistry with contemporary techniques and equipment, in a professional and relaxing environment. Every case gets individual attention."))[i]
-    return title, lead, f"""<section class=hero><div class=wrap><div><p class=status id=open-status hidden></p>
-<h1>{title}</h1><p class=lead>{lead}</p>{cta(lang, i)}</div>
-<picture><source media="(max-width: 700px)" srcset="/img/hero-small.jpg">{img('hero.jpg', ('Recepsioni i PrimaDent', 'PrimaDent reception')[i], eager=True)}</picture></div></section>
-<section class=wrap><h2>{T['services'][i]}</h2><div class="grid three">{cards}</div></section>
-<section class="wrap split"><div><h2>{about[0]}</h2><p>{about[1]}</p><p><a href="{url('team', lang)}">{('Njihuni me ekipin', 'Meet the team')[i]} →</a></p></div>
-{img('clinic-2.jpg', ('Skanim digjital i dhëmbit', 'Digital tooth scan')[i])}</section>
-<section class=wrap><h2>{T['contact'][i]}</h2>{contact_block(lang, i)}{urgent(i)}</section>"""
+    tech = "".join(f"<div><dt>{n[i]}</dt><dd>{d[i]}</dd></div>" for n, d in (
+        (("Kurorë CEREC në një vizitë", "Single-visit CEREC crowns"),
+         ("Kurora dizajnohet, frezohet dhe vendoset brenda një vizite, kur rasti e lejon.", "A crown designed, milled and fitted in one visit, where your case allows.")),
+        (("Skanim 3D CBCT", "3D CBCT imaging"),
+         ("Pamje tredimensionale e nofullës për planifikimin e implanteve dhe kirurgjisë.", "A three-dimensional view of the jaw for planning implants and surgery.")),
+        (("Digital Smile Design", "Digital Smile Design"),
+         ("Shikoni formën e planifikuar të buzëqeshjes para se të fillojë trajtimi.", "See the planned shape of your smile before treatment starts.")),
+        (("Sedacion me oksid azoti", "Nitrous oxide sedation"),
+         ("Sedacion i vetëdijshëm për fëmijë dhe pacientë me ankth.", "Conscious sedation for children and anxious patients.")),
+    ))
+    team = "".join(
+        f"<li>{img(d['img'], '')}<h3>{d['name']}</h3><p>{d['role'][i]}</p></li>" for d in TEAM)
+    welcome = (("Mirë se vini në PrimaDent", "Ofrojmë stomatologji parandaluese dhe terapeutike me teknika dhe pajisje bashkëkohore, në një ambient profesional dhe relaksues. Çdo rast trajtohet me vëmendje të veçantë."),
+               ("Welcome to PrimaDent", "We provide preventive and therapeutic dentistry with contemporary techniques and equipment, in a professional and relaxing environment. Every case gets individual attention."))[i]
+    opening = ("E hënë–e premte 16:00–20:00, e shtunë 10:00–14:00", "Mon–Fri 16:00–20:00, Sat 10:00–14:00")[i]
+    return title, lead, f"""<section class=hero><picture><source media="(max-width: 700px)" srcset="/img/hero-small.jpg">{img('hero.jpg', ('Recepsioni i PrimaDent me banak onyx të ndriçuar', 'PrimaDent reception with its backlit onyx desk')[i], eager=True)}</picture>
+<div class="wrap hero-copy"><h1>{headline}</h1><p class=lead>{lead}</p>{cta(lang, i)}</div>
+<div class="wrap visitbar"><p class=status id=open-status hidden></p><p>{opening}</p><p>{map_link(i)}</p></div></section>
+
+<section class="dark tech"><div class="wrap split"><div><h2>{('Teknologjia brenda klinikës', 'Technology under one roof')[i]}</h2><dl>{tech}</dl></div>
+<figure class=frame>{img('lab.jpg', ('Stacioni digjital me skanim të dhëmbit', 'Digital workstation showing a tooth scan')[i])}</figure></div></section>
+
+<section class="wrap offer"><div class=offer-head><h2>{T['services'][i]}</h2><p>{('Nga kontrolli rutinë deri te implantet dhe kirurgjia orale.', 'From routine check-ups to implants and oral surgery.')[i]}</p>
+<figure class=frame>{img('care.jpg', ('Stomatologe duke trajtuar një pacient', 'A dentist treating a patient')[i])}</figure></div><ul class=index>{services}</ul></section>
+
+<section class=band>{img('onyx.jpg', '')}<div class=wrap><div><h2>{welcome[0]}</h2><p>{welcome[1]}</p><p><a class="btn light" href="{url('gallery', lang)}">{('Shikoni klinikën', 'See the clinic')[i]}</a></p></div></div></section>
+
+<section class="wrap people"><h2>{('Njihuni me ekipin', 'Meet the team')[i]}</h2><ul>{team}</ul><p><a href="{url('team', lang)}">{('Më shumë për ekipin', 'More about the team')[i]}</a></p></section>
+
+<section class="dark visit"><div class=wrap><h2>{('Na vizitoni', 'Visit us')[i]}</h2>{contact_block(lang, i)}{cta(lang, i)}{urgent(i)}</div></section>"""
 
 
 def page_services(lang, i):
     blocks = "".join(
-        f'<article class=card id={sid}><h2>{t[i]}</h2><p>{s[i]}</p><ul>{"".join(f"<li>{x[i]}</li>" for x in items)}</ul>'
-        f'<a href="{url("booking", lang)}?service={sid}">{T["booking"][i]} →</a></article>'
+        f'<article class=service id={sid}><div><h2>{t[i]}</h2><p>{s[i]}</p></div><div><ul>{"".join(f"<li>{x[i]}</li>" for x in items)}</ul>'
+        f'<a href="{url("booking", lang)}?service={sid}" aria-label="{T["booking"][i]}: {t[i]}">{T["booking"][i]}</a></div></article>'
         for sid, t, s, items in SERVICES)
     note = ("Trajtimi i përshtatshëm vendoset vetëm pas ekzaminimit nga stomatologu.",
             "Which treatment suits you can only be decided after an examination by a dentist.")[i]
-    return T["services"][i], note, f"<section class=wrap><h1>{T['services'][i]}</h1><p>{note}</p><div class='grid two'>{blocks}</div>{cta(lang, i)}</section>"
+    jump = "".join(f"<li><a href='#{sid}'>{t[i]}</a></li>" for sid, t, _, _ in SERVICES)
+    return T["services"][i], note, f"{pagehead(T['services'][i], note, 'care.jpg')}<section class=wrap><nav aria-label='{T['services'][i]}'><ul class=jump>{jump}</ul></nav>{blocks}{cta(lang, i)}</section>"
 
 
 def page_team(lang, i):
     cards = ""
     for d in TEAM:
         bio = "".join(f"<li>{x}</li>" for x in d.get("bio", ((), ()))[i])
-        cards += f"<article class='card doctor'>{img(d['img'], d['name'])}<h2>{d['name']}</h2><p>{d['role'][i]}</p>{f'<ul>{bio}</ul>' if bio else ''}</article>"
+        cards += f"<article class=doctor>{img(d['img'], d['name'])}<h2>{d['name']}</h2><p>{d['role'][i]}</p>{f'<ul>{bio}</ul>' if bio else ''}</article>"
     intro = ("Stomatologë dhe specialistë nën një çati.", "Dentists and specialists under one roof.")[i]
-    return T["team"][i], intro, f"<section class=wrap><h1>{T['team'][i]}</h1><p>{intro}</p><div class='grid four'>{cards}</div>{img('g1166.jpg', ('Ekipi i PrimaDent', 'The PrimaDent team')[i], 'wide')}{cta(lang, i)}</section>"
+    return T["team"][i], intro, f"{pagehead(T['team'][i], intro)}<section class=wrap><div class='grid four'>{cards}</div>{img('team.jpg', ('Ekipi i PrimaDent', 'The PrimaDent team')[i], 'wide')}{cta(lang, i)}</section>"
 
 
 def page_gallery(lang, i):
     figs = "".join(f"<figure><a href='/img/{f}'>{img(f, c[i])}</a><figcaption>{c[i]}</figcaption></figure>" for f, c in GALLERY)
     intro = ("Shikoni klinikën nga brenda.", "A look inside the clinic.")[i]
-    return T["gallery"][i], intro, f"<section class=wrap><h1>{T['gallery'][i]}</h1><p>{intro}</p><div class='grid three'>{figs}</div>{cta(lang, i)}</section>"
+    labels = " ".join(f'data-{k}="{v[i]}"' for k, v in (
+        ("close", ("Mbyll", "Close")), ("prev", ("Mëparshme", "Previous")), ("next", ("Tjetra", "Next"))))
+    return T["gallery"][i], intro, f"{pagehead(T['gallery'][i], intro)}<section class=wrap><div class=mosaic id=gallery {labels}>{figs}</div>{cta(lang, i)}</section>"
 
 
 def page_booking(lang, i):
@@ -146,25 +176,26 @@ def page_booking(lang, i):
     services = f"<option value=''>{('Kontroll / nuk e di', 'Check-up / not sure')[i]}</option>" + "".join(
         f"<option data-id={sid}>{t[i]}</option>" for sid, t, _, _ in SERVICES)
     wa = f"<button class=btn type=submit value=whatsapp>{('Dërgo me WhatsApp', 'Send by WhatsApp')[i]}</button>" if CLINIC["whatsapp"] else ""
-    return title, intro, f"""<section class="wrap narrow"><h1>{title}</h1><p>{intro}</p>
+    return title, intro, f"""{pagehead(title, intro)}<section class="wrap booking"><div>
 <noscript><p class=urgent>{('Ju lutemi na telefononi:', 'Please call us:')[i]} {tel_link(CLINIC['phones'][0])}</p></noscript>
 <form id=booking class=card hidden>
 <label>{lbl['name']} *<input name=name required autocomplete=name maxlength=80></label>
 <label>{lbl['tel']} *<input name=tel type=tel required autocomplete=tel maxlength=25></label>
 <label>{lbl['service']}<select name=service>{services}</select></label>
 <label>{lbl['doctor']}<select name=doctor>{doctors}</select></label>
-<label>{lbl['date']} *<input name=date type=date required></label>
-<label>{('Ora e preferuar', 'Preferred time')[i]} *<select name=time required></select></label>
+<div class=pair><label>{lbl['date']} *<input name=date type=date required></label>
+<label>{('Ora e preferuar', 'Preferred time')[i]} *<select name=time required></select></label></div>
 <label class=check><input type=checkbox required> <span>{('Pranoj që këto të dhëna, përfshirë shërbimin e zgjedhur, t’i dërgohen klinikës përmes WhatsApp (Meta) ose ofruesit tim të email-it.', 'I agree to send these details, including the treatment I chose, to the clinic through WhatsApp (Meta) or my email provider.')[i]} <a href="{url('privacy', lang)}">{T['privacy'][i]}</a></span></label>
 <p class=actions>{wa}<button class="btn ghost" type=submit value=email>{('Dërgo me email', 'Send by email')[i]}</button></p>
 <div id=result hidden role=status><p></p><textarea readonly rows=8 aria-label="{('Mesazhi', 'Message')[i]}"></textarea>
 <button class="btn ghost" type=button id=copy>{('Kopjo mesazhin', 'Copy message')[i]}</button></div>
-</form>{urgent(i)}</section>"""
+</form>{urgent(i)}</div>
+<aside class=aside>{img('doors.jpg', ('Korridori i klinikës', 'The clinic hallway')[i])}<h2>{T['hours'][i]}</h2>{hours_table(lang, i)}<p>{escape(address())}<br>{map_link(i)}</p></aside></section>"""
 
 
 def page_contact(lang, i):
     social = f"<p><a href='{CLINIC['facebook']}' rel=noopener>Facebook</a> · <a href='{CLINIC['instagram']}' rel=noopener>Instagram</a></p>"
-    return T["contact"][i], address(), f"<section class=wrap><h1>{T['contact'][i]}</h1>{contact_block(lang, i)}{social}{urgent(i)}{cta(lang, i)}</section>"
+    return T["contact"][i], address(), f"{pagehead(T['contact'][i], address(), 'hall.jpg')}<section class=wrap>{contact_block(lang, i)}{social}{urgent(i)}{cta(lang, i)}</section>"
 
 
 def page_aftercare(lang, i):
@@ -172,7 +203,7 @@ def page_aftercare(lang, i):
     intro = ("Lexojini me kujdes. Udhëzimet e stomatologut tuaj kanë përparësi.",
              "Please read carefully. Your own dentist's instructions come first.")[i]
     body = "".join(f"<h2>{h[i]}</h2><p>{p[i]}</p>" for h, p in AFTERCARE)
-    return title, intro, f"<article class='wrap narrow'><h1>{title}</h1><p class=lead>{intro}</p>{body}{urgent(i)}</article>"
+    return title, intro, f"{pagehead(title, intro)}<article class='wrap narrow'>{body}{urgent(i)}</article>"
 
 
 def page_privacy(lang, i):
@@ -191,7 +222,8 @@ def page_privacy(lang, i):
           "Under Law No. 06/L-082 on Protection of Personal Data you may ask to access, correct or delete your data, and you may complain to the Information and Privacy Agency.")),
     ]
     body = "".join(f"<h2>{h[i]}</h2><p>{p[i]}</p>" for h, p in sections)
-    return title, title, f"<article class='wrap narrow'><h1>{title}</h1>{body}</article>"
+    intro = ("Si trajtohen të dhënat tuaja.", "How your data is handled.")[i]
+    return title, title, f"{pagehead(title, intro)}<article class='wrap narrow'>{body}</article>"
 
 
 PAGES = {"home": page_home, "services": page_services, "team": page_team, "gallery": page_gallery,
@@ -225,16 +257,21 @@ def layout(key, lang, title, description, body):
 <title>{escape(title)} | PrimaDent</title><meta name=description content="{escape(description)}">
 {seo}<meta property=og:title content="{escape(title)} | PrimaDent"><meta property=og:image content="{d}/img/hero.jpg">
 <meta property=og:url content="{canonical}"><meta property=og:type content=website>
+<meta name=theme-color content="#0d1233">
+<link rel=preload href=/fonts/bodoni-moda-500-latin.woff2 as=font type=font/woff2 crossorigin>
+<link rel=preload href=/fonts/figtree-latin.woff2 as=font type=font/woff2 crossorigin>
 <link rel=icon href=/img/icon.png><link rel=stylesheet href=/style.css>
 <script type=application/ld+json>{json.dumps(schema, ensure_ascii=False)}</script></head>
 <body><a class=skip href=#main>{T['skip'][i]}</a>
 <header><div class="wrap bar"><a class=logo href="{url('home', lang)}"><img src=/img/logo.png alt="PrimaDent" width=150 height=65></a>
-<button id=menu aria-expanded=false aria-controls=nav hidden>☰ {T['menu'][i]}</button>
+<button id=menu aria-expanded=false aria-controls=nav hidden><svg width=18 height=18 viewBox="0 0 18 18" aria-hidden=true><path d="M2 4h14M2 9h14M2 14h14" stroke=currentColor stroke-width=2 stroke-linecap=round /></svg> {T['menu'][i]}</button>
 <nav id=nav>{nav}<a href="{url(key or 'home', other)}" lang={other} hreflang={other}>{'English' if other == 'en' else 'Shqip'}</a></nav></div></header>
 <main id=main>{body}</main>
-<footer><div class=wrap><p>{escape(address())} · {tel_link(CLINIC['phones'][0])}</p>
-<p><a href="{url('aftercare', lang)}">{T['aftercare'][i]}</a> · <a href="{url('privacy', lang)}">{T['privacy'][i]}</a></p>
-<p>© PrimaDent</p></div></footer>
+<footer><div class=wrap><div><p class=wordmark>PrimaDent</p><p>{escape(address())}<br>{map_link(i)}</p></div>
+<div><p>{'<br>'.join(tel_link(p) for p in CLINIC['phones'])}<br><a href="mailto:{CLINIC['email']}">{CLINIC['email']}</a></p></div>
+<div><p><a href="{url('booking', lang)}">{T['booking'][i]}</a><br><a href="{url('aftercare', lang)}">{T['aftercare'][i]}</a><br><a href="{url('privacy', lang)}">{T['privacy'][i]}</a></p></div>
+<div><p><a href="{CLINIC['facebook']}" rel=noopener>Facebook</a><br><a href="{CLINIC['instagram']}" rel=noopener>Instagram</a></p></div>
+<p class=legal>© PrimaDent</p></div></footer>
 <div class=mobilebar>{tel_link(CLINIC['phones'][0], 'btn ghost')}<a class=btn href="{url('booking', lang)}">{T['booking'][i]}</a></div>
 <script type=application/json id=config>{json.dumps(config, ensure_ascii=False)}</script><script src=/app.js defer></script></body></html>
 """
