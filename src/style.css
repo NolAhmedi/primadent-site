@@ -1,0 +1,72 @@
+:root { --navy: #14205c; --gold: #a87b2c; --bg: #fbfaf7; --text: #1d2233; --line: #e8e2d5; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--navy); line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: .3em 0; }
+a { color: var(--navy); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+.narrow { max-width: 720px; }
+section, article.wrap { padding-block: 2rem; }
+article[id] { scroll-margin-top: 1rem; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 10; }
+
+header { background: #fff; border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: .4rem; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+nav a { text-decoration: none; }
+nav a[aria-current=page]:not(.btn) { border-bottom: 2px solid var(--gold); }
+#menu { display: none; font: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .8rem; color: var(--navy); }
+
+.btn { display: inline-block; background: var(--navy); color: #fff !important; border: 2px solid var(--navy); border-radius: 999px; padding: .65rem 1.4rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn.ghost { background: #fff; color: var(--navy) !important; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.hero .wrap, .split { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+.hero img, .split img, .wide { border-radius: 16px; }
+.wide { margin: 2rem auto; }
+.lead { font-size: 1.2rem; }
+.status { display: inline-block; margin: 0; padding: .2rem .8rem; border-radius: 999px; background: #eee; font-size: .9rem; }
+.status.is-open { background: #dff3e4; color: #135c2b; }
+
+.grid { display: grid; gap: 1.25rem; margin-block: 1.5rem; }
+.two { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.three { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
+.four { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; }
+.card h2 { font-size: 1.4rem; margin-top: 0; }
+.card h3 { margin-top: 0; }
+.link { text-decoration: none; color: var(--text); }
+.link:hover { border-color: var(--gold); }
+.doctor img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; margin-bottom: 1rem; }
+figure { margin: 0; }
+figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; }
+
+.hours { width: 100%; border-collapse: collapse; }
+.hours th { text-align: left; font-weight: 400; }
+.hours td { text-align: right; }
+.urgent { border-left: 4px solid #b3261e; background: #fdf0ef; padding: 1rem 1.25rem; border-radius: 8px; margin-block: 1.5rem; }
+
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: .3rem; font-weight: 600; }
+input, select, textarea { font: inherit; width: 100%; padding: .65rem; border: 1px solid #b9b3a6; border-radius: 8px; background: #fff; color: var(--text); }
+.check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
+.check input { width: auto; margin-top: .4rem; }
+
+footer { border-top: 1px solid var(--line); background: #fff; padding-block: 1rem; text-align: center; font-size: .95rem; margin-top: 2rem; }
+.mobilebar { display: none; }
+
+@media (max-width: 800px) {
+  .hero .wrap, .split { grid-template-columns: 1fr; }
+  .js #menu { display: block; }
+  .js nav { display: none; }
+  nav, .js nav.open { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding-block: 1rem; }
+  .js nav:not(.open) { display: none; }
+  .mobilebar { display: flex; gap: .5rem; position: sticky; bottom: 0; padding: .6rem; background: #fff; border-top: 1px solid var(--line); }
+  .mobilebar a { flex: 1; text-align: center; padding-inline: .5rem; }
+}

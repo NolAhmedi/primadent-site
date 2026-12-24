@@ -1,0 +1,117 @@
+"use strict";
+(() => {
+  const cfg = JSON.parse(document.getElementById("config").textContent);
+  const t = cfg.text;
+
+  // Clinic time, regardless of where the visitor's device is.
+  const now = () => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Belgrade", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+  };
+  const weekday = (date) => new Date(`${date}T12:00:00Z`).getUTCDay();
+  const minutes = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+  const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+  const menu = document.getElementById("menu");
+  const nav = document.getElementById("nav");
+  menu.hidden = false;
+  document.body.classList.add("js");
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(nav.classList.toggle("open")));
+  });
+
+  const status = document.getElementById("open-status");
+  if (status) {
+    const n = now();
+    const h = cfg.hours[weekday(n.date)];
+    const open = h && n.time >= h[0] && n.time < h[1];
+    status.textContent = open ? t.open.replace("{t}", h[1]) : t.shut;
+    status.classList.toggle("is-open", Boolean(open));
+    status.hidden = false;
+  }
+
+  const form = document.getElementById("booking");
+  if (!form) return;
+  form.hidden = false;
+  const { date, time, tel, service } = form.elements;
+  const today = now().date;
+  date.min = today;
+  date.max = `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`;
+
+  const wanted = new URLSearchParams(location.search).get("service");
+  const match = [...service.options].find((o) => o.dataset.id === wanted);
+  if (match) match.selected = true;
+
+  const fillTimes = () => {
+    const n = now();
+    const value = date.value;
+    const h = value ? cfg.hours[weekday(value)] : null;
+    let error = "";
+    if (value && value < n.date) error = t.past;
+    else if (value && !h) error = t.sunday;
+    date.setCustomValidity(error);
+    const slots = [];
+    if (h && !error) {
+      for (let m = minutes(h[0]); m < minutes(h[1]); m += 30) {
+        if (value > n.date || clock(m) > n.time) slots.push(clock(m));
+      }
+    }
+    const label = error || (value && !slots.length ? t.none : t.choose);
+    time.replaceChildren(new Option(label, ""), ...slots.map((s) => new Option(s, s)));
+    if (error) date.reportValidity();
+  };
+  date.addEventListener("change", fillTimes);
+  fillTimes();
+
+  tel.addEventListener("input", () => tel.setCustomValidity(""));
+
+  const result = document.getElementById("result");
+  const output = result.querySelector("textarea");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const digits = tel.value.replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 15 || /[^\d\s+()/-]/.test(tel.value)) {
+      tel.setCustomValidity(t.phone);
+      tel.reportValidity();
+      return;
+    }
+    // The page may have been open for a while: a chosen slot can have passed.
+    const chosen = time.value;
+    fillTimes();
+    time.value = chosen;
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+    const lines = [t.hello, ""];
+    for (const [key, label] of [["name", t.name], ["tel", t.tel], ["service", t.service],
+      ["doctor", t.doctor], ["date", t.date], ["time", t.time]]) {
+      const v = String(data.get(key)).trim();
+      if (v) lines.push(`${label}: ${v}`);
+    }
+    const message = lines.join("\n");
+    output.value = message;
+    result.querySelector("p").textContent = t.sent;
+    result.hidden = false;
+    if (event.submitter?.value === "email" || !cfg.whatsapp) {
+      location.href = `mailto:${cfg.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(message)}`;
+    } else {
+      const link = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(message)}`;
+      const win = window.open(link, "_blank");
+      if (win) win.opener = null;
+      else location.href = link;
+    }
+  });
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      result.querySelector("p").textContent = t.copied;
+    } catch {
+      output.select();
+      result.querySelector("p").textContent = t.copyfail;
+    }
+  });
+})();
