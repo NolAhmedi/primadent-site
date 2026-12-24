@@ -129,7 +129,7 @@ def page_home(lang, i):
     title = ("Klinikë stomatologjike në Prishtinë", "Dental clinic in Prishtina")[i]
     lead = ("Implante, estetikë, ortodonci dhe kujdes për gjithë familjen, me specialistë të protetikës dhe kirurgjisë orale.",
             "Implants, cosmetic dentistry, orthodontics and family care, with specialists in prosthodontics and oral surgery.")[i]
-    headline = f'<img src=/img/logo-light.png alt="PrimaDent" width=560 height=182> <span>{title}</span>'
+    headline = f'<img src=/img/logo-light.png alt="PrimaDent" width=558 height=182> <span>{title}</span>'
     services = "".join(
         f'<li><a href="{url("services", lang)}#{sid}"><h3>{t[i]}</h3><p>{s[i]}</p></a></li>'
         for sid, t, s, _ in SERVICES)
