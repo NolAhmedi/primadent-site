@@ -102,9 +102,12 @@ header { position: sticky; top: 0; z-index: 20; background: rgb(251 250 247 / .9
 .tech .frame img { object-position: 28% center; }
 
 /* Services on home */
-.offer { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-.offer-head { position: sticky; top: 7rem; }
-.offer-head .frame { margin-top: 2rem; aspect-ratio: 4 / 3; }
+.offer { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+/* The pinned column fills the screen: the photo takes whatever height the text and buttons leave. */
+.offer-head { position: sticky; top: 6.5rem; display: flex; flex-direction: column; height: calc(100svh - 8.5rem); min-height: 34rem; max-height: 56rem; }
+.offer-head .frame { position: relative; flex: 1; margin-top: .75rem; }
+.offer-head .frame img { position: absolute; inset: 0; object-position: 58% center; }
+.offer-head .actions { margin-top: 1.25rem; }
 .index { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--line); }
 .index li { border-top: 1px solid var(--line); }
 .index a { display: block; padding: 1.5rem 0; text-decoration: none; color: var(--text); background: linear-gradient(90deg, var(--stone), var(--stone)) no-repeat left / 0 100%; transition: background-size .5s var(--ease), padding .4s var(--ease); }
@@ -183,8 +186,11 @@ input:focus, select:focus, textarea:focus { background: #fff; border-color: var(
 .check { display: flex; gap: .7rem; align-items: flex-start; font-weight: 400; }
 .check input { width: 1.15rem; min-height: 1.15rem; flex: none; margin-top: .3rem; accent-color: var(--navy); }
 form .actions { margin: 0; }
-.urgent { border: 1px solid #d9847f; background: #fdf0ef; color: var(--text); padding: 1.1rem 1.35rem; border-radius: 6px; margin-block: 2rem 0; }
-.dark .urgent a:not(.btn) { color: var(--navy); }
+.urgent { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; margin-block: 3rem 0; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+.urgent strong { font: 500 1.45rem/1.2 var(--serif); color: var(--ink); }
+.urgent a { font-size: 1.2rem; font-weight: 600; white-space: nowrap; }
+.dark .urgent { border-color: rgb(255 255 255 / .16); }
+.dark .urgent strong { color: var(--honey); }
 
 /* Footer */
 footer { background: #080b22; color: var(--on-dark); padding-block: 4rem 2rem; }
@@ -219,8 +225,6 @@ header.scrolled { background: rgb(251 250 247 / .92); box-shadow: 0 18px 40px -2
 .people li img, .doctor img { transition: filter .7s, translate .7s var(--ease), box-shadow .7s var(--ease); }
 .people li:hover img, .doctor:hover img { translate: 0 -6px; box-shadow: 0 26px 36px -26px rgb(13 18 51 / .55); }
 
-/* A fine gold line that echoes the arched mirrors */
-.tech .frame, .offer-head .frame { outline: 1px solid rgb(211 164 87 / .6); outline-offset: 12px; }
 .tech dl div { transition: border-color .5s; }
 .tech dl div:hover { border-color: var(--honey); }
 section h2::after { content: ""; display: block; width: 3.5rem; height: 1px; margin-top: 1rem; background: linear-gradient(90deg, #d3a457, transparent); }
@@ -268,7 +272,8 @@ footer { border-top: 1px solid rgb(232 195 124 / .35); }
   .people ul { grid-template-columns: repeat(2, 1fr); }
   footer .wrap { grid-template-columns: 1fr 1fr; }
   .offer, .booking, .service, .split { grid-template-columns: 1fr; }
-  .offer-head { position: static; }
+  .offer-head { position: static; height: auto; min-height: 0; max-height: none; }
+  .offer-head .frame { flex: none; aspect-ratio: 4 / 3; }
   .tech .frame { aspect-ratio: 4 / 3; border-radius: 6px; }
 }
 

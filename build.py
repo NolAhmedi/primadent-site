@@ -156,7 +156,7 @@ def page_home(lang, i):
 <figure class=frame>{img('lab.jpg', ('Stacioni digjital me skanim të dhëmbit', 'Digital workstation showing a tooth scan')[i])}</figure></div></section>
 
 <section class="wrap offer"><div class=offer-head><h2>{T['services'][i]}</h2><p>{('Nga kontrolli rutinë deri te implantet dhe kirurgjia orale.', 'From routine check-ups to implants and oral surgery.')[i]}</p>
-<figure class=frame>{img('care.jpg', ('Stomatologe duke trajtuar një pacient', 'A dentist treating a patient')[i])}</figure></div><ul class=index>{services}</ul></section>
+<figure class=frame>{img('care.jpg', ('Stomatologe duke trajtuar një pacient', 'A dentist treating a patient')[i])}</figure>{cta(lang, i)}</div><ul class=index>{services}</ul></section>
 
 <section class=band>{img('onyx.jpg', '')}<div class=wrap><div><h2>{welcome[0]}</h2><p>{welcome[1]}</p><p><a class="btn light" href="{url('gallery', lang)}">{('Shikoni klinikën', 'See the clinic')[i]}</a></p></div></div></section>
 
