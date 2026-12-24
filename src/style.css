@@ -130,7 +130,12 @@ header { position: sticky; top: 0; z-index: 20; background: rgb(251 250 247 / .9
 .three { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
 .four { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1.75rem; }
-.card h3 { margin-bottom: 1rem; }
+.card h2, .card h3 { font-size: 1.45rem; margin: 0 0 1rem; }
+/* Finger-sized targets for standalone links; inline padding leaves line spacing even. */
+.service a, footer a { display: inline-block; padding-block: .4rem; }
+.urgent a { padding-block: .7rem; }
+article.narrow h2 { font-size: clamp(1.4rem, 2.5vw, 1.8rem); margin: 2rem 0 .5rem; }
+article.narrow h2:first-child { margin-top: 0; }
 .dark .card { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .14); }
 .wide { margin-top: var(--space); width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: center 35%; border-radius: 6px; }
 

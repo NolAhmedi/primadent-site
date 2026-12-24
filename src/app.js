@@ -30,18 +30,23 @@
     menu.focus();
   });
 
-  document.querySelectorAll(`.hours [data-day="${weekday(now().date)}"]`)
-    .forEach((row) => row.classList.add("today"));
-
   const status = document.getElementById("open-status");
-  if (status) {
+  const refresh = () => {
     const n = now();
-    const h = cfg.hours[weekday(n.date)];
+    const day = weekday(n.date);
+    document.querySelectorAll(".hours [data-day]")
+      .forEach((row) => row.classList.toggle("today", row.dataset.day === String(day)));
+    if (!status) return;
+    const h = cfg.hours[day];
     const open = h && n.time >= h[0] && n.time < h[1];
     status.textContent = open ? t.open.replace("{t}", h[1]) : t.shut;
     status.classList.toggle("is-open", Boolean(open));
     status.hidden = false;
-  }
+  };
+  // A tab left open must not keep saying "open" after closing time.
+  refresh();
+  setInterval(refresh, 30000);
+  document.addEventListener("visibilitychange", refresh);
 
   const gallery = document.getElementById("gallery");
   if (gallery && window.HTMLDialogElement) {
@@ -50,6 +55,9 @@
     box.className = "lightbox";
     const photo = document.createElement("img");
     const caption = document.createElement("p");
+    caption.id = "lightbox-caption";
+    caption.setAttribute("aria-live", "polite");
+    box.setAttribute("aria-labelledby", caption.id);
     let index = 0;
     const show = (i) => {
       index = (i + links.length) % links.length;
@@ -139,19 +147,25 @@
     for (const [key, label] of [["name", t.name], ["tel", t.tel], ["service", t.service],
       ["doctor", t.doctor], ["date", t.date], ["time", t.time]]) {
       const v = String(data.get(key)).trim();
-      if (v) lines.push(`${label}: ${v}`);
+      if (v) lines.push(`${label}: ${v}${key === "time" ? ` (${t.zone})` : ""}`);
     }
     const message = lines.join("\n");
     output.value = message;
     result.querySelector("p").textContent = t.sent;
     result.hidden = false;
-    if (event.submitter?.value === "email" || !cfg.whatsapp) {
-      location.href = `mailto:${cfg.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(message)}`;
+    const byEmail = event.submitter?.value === "email" || !cfg.whatsapp;
+    const link = byEmail
+      ? `mailto:${cfg.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(message)}`
+      : `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(message)}`;
+    // Stays on screen in case the popup is blocked or no mail app is set up.
+    const again = document.getElementById("send-link");
+    again.href = link;
+    again.textContent = byEmail ? t.openmail : t.openwa;
+    if (byEmail) {
+      location.href = link;
     } else {
-      const link = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(message)}`;
       const win = window.open(link, "_blank");
       if (win) win.opener = null;
-      else location.href = link;
     }
   });
 

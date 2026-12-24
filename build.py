@@ -27,18 +27,20 @@ DAYS = {"sq": ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E pr
         "en": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]}
 JS_TEXT = {
     "sq": {"open": "Hapur tani deri në {t}", "shut": "Mbyllur tani", "choose": "Zgjidhni orën", "datefirst": "Së pari zgjidhni datën",
-           "none": "Nuk ka orare për këtë datë", "sunday": "Të dielën klinika është e mbyllur.",
+           "none": "Nuk ka mbetur orar pune për këtë datë", "zone": "ora e Prishtinës",
+           "openwa": "Hap WhatsApp", "openmail": "Hap email-in", "sunday": "Të dielën klinika është e mbyllur.",
            "past": "Zgjidhni një datë nga sot e tutje.", "phone": "Shkruani një numër telefoni të vlefshëm.",
            "hello": "Përshëndetje PrimaDent, dëshiroj të caktoj një termin.", "subject": "Kërkesë për termin",
            "name": "Emri", "tel": "Telefoni", "doctor": "Mjeku", "service": "Shërbimi", "date": "Data",
-           "time": "Ora", "sent": "Dërgojeni mesazhin në aplikacionin që u hap. Termini vlen vetëm pasi ta konfirmojë klinika.",
+           "time": "Ora", "sent": "Kërkesa nuk është dërguar ende: dërgojeni mesazhin në WhatsApp ose email. Nëse nuk u hap asgjë, përdorni butonin më poshtë, kopjoni mesazhin ose na telefononi. Termini vlen vetëm pasi ta konfirmojë klinika.",
            "copied": "U kopjua.", "copyfail": "Zgjidhni tekstin dhe kopjojeni."},
     "en": {"open": "Open now until {t}", "shut": "Closed now", "choose": "Choose a time", "datefirst": "Choose a date first",
-           "none": "No times available on this date", "sunday": "The clinic is closed on Sundays.",
+           "none": "No opening hours left on this date", "zone": "Prishtina time",
+           "openwa": "Open WhatsApp", "openmail": "Open email", "sunday": "The clinic is closed on Sundays.",
            "past": "Choose today or a later date.", "phone": "Enter a valid phone number.",
            "hello": "Hello PrimaDent, I would like to book an appointment.", "subject": "Appointment request",
            "name": "Name", "tel": "Phone", "doctor": "Dentist", "service": "Treatment", "date": "Date",
-           "time": "Time", "sent": "Send the message in the app that opened. Your appointment is only booked once the clinic confirms it.",
+           "time": "Time", "sent": "Your request is not sent yet: send the message in WhatsApp or email. If nothing opened, use the button below, copy the message or call us. Your appointment is only booked once the clinic confirms it.",
            "copied": "Copied.", "copyfail": "Select the text and copy it."},
 }
 
@@ -64,6 +66,29 @@ def hours_table(lang, i):
     return f"<table class=hours>{''.join(rows)}</table>"
 
 
+def opening_summary(i):
+    runs = []  # [first day, last day, hours] for consecutive days with equal hours
+    for day in range(1, 8):
+        h = CLINIC["hours"].get(day % 7)
+        if not h:
+            continue
+        if runs and runs[-1][1] == day - 1 and runs[-1][2] == h:
+            runs[-1][1] = day
+        else:
+            runs.append([day, day, h])
+    parts = []
+    for first, last, h in runs:
+        names = [DAYS[("sq", "en")[i]][d % 7] for d in (first, last)]
+        if i == 0:
+            names = [n[0].lower() + n[1:] for n in names]
+        else:
+            names = [n[:3] for n in names]
+        label = names[0] if first == last else "–".join(names)
+        parts.append(f"{label} {'–'.join(h)}")
+    text = ", ".join(parts)
+    return text[:1].upper() + text[1:]
+
+
 def address():
     return f"{CLINIC['street']}, {CLINIC['postcode']} {CLINIC['city']}"
 
@@ -83,12 +108,13 @@ def pagehead(title, intro, photo=None):
     return f'<section class="pagehead{" has-photo" if photo else ""}">{picture}<div class=wrap><h1>{title}</h1><p class=lead>{intro}</p></div></section>'
 
 
-def contact_block(lang, i):
+def contact_block(lang, i, level=3):
     phones = "<br>".join(tel_link(p) for p in CLINIC["phones"])
+    h = f"h{level}"
     return f"""<div class="grid three">
-<div class=card><h3>{T['address'][i]}</h3><p>{escape(address())}</p><p>{map_link(i)}</p></div>
-<div class=card><h3>{T['call'][i]}</h3><p>{phones}</p><p><a href="mailto:{CLINIC['email']}">{CLINIC['email']}</a></p></div>
-<div class=card><h3>{T['hours'][i]}</h3>{hours_table(lang, i)}</div></div>"""
+<div class=card><{h}>{T['address'][i]}</{h}><p>{escape(address())}</p><p>{map_link(i)}</p></div>
+<div class=card><{h}>{T['call'][i]}</{h}><p>{phones}</p><p><a href="mailto:{CLINIC['email']}">{CLINIC['email']}</a></p></div>
+<div class=card><{h}>{T['hours'][i]}</{h}>{hours_table(lang, i)}</div></div>"""
 
 
 def cta(lang, i):
@@ -121,7 +147,7 @@ def page_home(lang, i):
         f"<li>{img(d['img'], '')}<h3>{d['name']}</h3><p>{d['role'][i]}</p></li>" for d in TEAM)
     welcome = (("Mirë se vini në PrimaDent", "Ofrojmë stomatologji parandaluese dhe terapeutike me teknika dhe pajisje bashkëkohore, në një ambient profesional dhe relaksues. Çdo rast trajtohet me vëmendje të veçantë."),
                ("Welcome to PrimaDent", "We provide preventive and therapeutic dentistry with contemporary techniques and equipment, in a professional and relaxing environment. Every case gets individual attention."))[i]
-    opening = ("E hënë–e premte 16:00–20:00, e shtunë 10:00–14:00", "Mon–Fri 16:00–20:00, Sat 10:00–14:00")[i]
+    opening = opening_summary(i)
     return title, lead, f"""<section class=hero><picture><source media="(max-width: 700px)" srcset="/img/hero-small.jpg">{img('hero.jpg', ('Recepsioni i PrimaDent me banak onyx të ndriçuar', 'PrimaDent reception with its backlit onyx desk')[i], eager=True)}</picture>
 <div class="wrap hero-copy"><h1>{headline}</h1><p class=lead>{lead}</p>{cta(lang, i)}</div>
 <div class="wrap visitbar"><p class=status id=open-status hidden></p><p>{opening}</p><p>{map_link(i)}</p></div></section>
@@ -184,10 +210,10 @@ def page_booking(lang, i):
 <label>{lbl['service']}<select name=service>{services}</select></label>
 <label>{lbl['doctor']}<select name=doctor>{doctors}</select></label>
 <div class=pair><label>{lbl['date']} *<input name=date type=date required></label>
-<label>{('Ora e preferuar', 'Preferred time')[i]} *<select name=time required></select></label></div>
+<label>{('Ora e preferuar (ora e Prishtinës)', 'Preferred time (Prishtina time)')[i]} *<select name=time required></select></label></div>
 <label class=check><input type=checkbox required> <span>{('Pranoj që këto të dhëna, përfshirë shërbimin e zgjedhur, t’i dërgohen klinikës përmes WhatsApp (Meta) ose ofruesit tim të email-it.', 'I agree to send these details, including the treatment I chose, to the clinic through WhatsApp (Meta) or my email provider.')[i]} <a href="{url('privacy', lang)}">{T['privacy'][i]}</a></span></label>
 <p class=actions>{wa}<button class="btn ghost" type=submit value=email>{('Dërgo me email', 'Send by email')[i]}</button></p>
-<div id=result hidden role=status><p></p><textarea readonly rows=8 aria-label="{('Mesazhi', 'Message')[i]}"></textarea>
+<div id=result hidden role=status><p></p><p><a class=btn id=send-link target=_blank rel=noopener></a></p><textarea readonly rows=8 aria-label="{('Mesazhi', 'Message')[i]}"></textarea>
 <button class="btn ghost" type=button id=copy>{('Kopjo mesazhin', 'Copy message')[i]}</button></div>
 </form>{urgent(i)}</div>
 <aside class=aside>{img('doors.jpg', ('Korridori i klinikës', 'The clinic hallway')[i])}<h2>{T['hours'][i]}</h2>{hours_table(lang, i)}<p>{escape(address())}<br>{map_link(i)}</p></aside></section>"""
@@ -195,7 +221,7 @@ def page_booking(lang, i):
 
 def page_contact(lang, i):
     social = f"<p><a href='{CLINIC['facebook']}' rel=noopener>Facebook</a> · <a href='{CLINIC['instagram']}' rel=noopener>Instagram</a></p>"
-    return T["contact"][i], address(), f"{pagehead(T['contact'][i], address(), 'hall.jpg')}<section class=wrap>{contact_block(lang, i)}{social}{urgent(i)}{cta(lang, i)}</section>"
+    return T["contact"][i], address(), f"{pagehead(T['contact'][i], address(), 'hall.jpg')}<section class=wrap>{contact_block(lang, i, level=2)}{social}{urgent(i)}{cta(lang, i)}</section>"
 
 
 def page_aftercare(lang, i):

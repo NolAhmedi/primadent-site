@@ -22,6 +22,7 @@ Fonts (Bodoni Moda, Figtree; SIL Open Font License) are self-hosted in `src/font
 - [ ] Interior photos still show the current premises (taken from the old site, 2020).
 - [ ] The patient shown in the treatment photo has consented.
 - [ ] Services, implant brands and aftercare text, reviewed by a dentist.
+- [ ] Short biographies for the three dentists who have none.
 - [ ] Albanian and English wording, reviewed by a native speaker.
 - [ ] Privacy page, reviewed against Kosovo Law 06/L-082.
 - [ ] Rights to the photos (EXIF credits a photographer on some).
